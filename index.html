@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Tracker">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Chastity &amp; Orgasm Tracker</title>
+<style>
+:root{color-scheme:light;--bg:#fbf4f7;--card:#fff;--ink:#4a1f38;--dim:#86647a;--line:#ead6e0;--lock:#f4b6cf;--o:#c4195c;--r:#7b55b8;--a:#d98620;--free:#d5ece4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:980px;margin:auto}
+h1,h2,h3{font-family:Georgia,serif;margin:0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+button{cursor:pointer}button.go{background:var(--o);border-color:var(--o);color:var(--card);font-weight:700}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
+.stats div{background:var(--card);padding:10px 12px}.stats b{display:block;font:700 26px Georgia,serif}.stats span{color:var(--dim);font-size:13px}
+progress{width:100%;accent-color:var(--o)}
+.cols{display:grid;gap:18px;margin-top:14px}@media(min-width:800px){.cols{grid-template-columns:1.6fr 1fr;align-items:start}}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grid small{text-align:center;color:var(--dim)}
+.day{position:relative;aspect-ratio:1;padding:3px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;background:linear-gradient(to top,var(--lock) var(--f,0%),var(--card) var(--f,0%))}
+.day.free{background:var(--free)}.day.today{border:2px solid var(--ink)}.day.sel{outline:3px solid var(--r)}
+.day:disabled{opacity:.35;cursor:default}
+.day i{font-style:normal;font-size:11px;font-weight:700;line-height:1.1;align-self:flex-end;text-align:right}
+.o{color:var(--o)}.r{color:var(--r)}.a{color:var(--a)}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.year .grid{gap:2px}.year .day{border-radius:3px;padding:0;min-width:0}.year .day i,.year .day span{display:none}
+.year .day.hit{box-shadow:inset 0 0 0 2px var(--o)}
+#editor{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+label{display:grid;gap:3px;font-size:13px;color:var(--dim)}label input,label select,label textarea{color:var(--ink);width:100%;min-width:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.check{display:flex;gap:6px;align-items:center}.check input{width:auto}
+.legend{color:var(--dim);font-size:13px;margin:10px 0}
+.game{background:var(--card);border:2px solid var(--o);border-radius:12px;padding:12px 14px;margin:14px 0}
+.game b.big{font:700 28px Georgia,serif}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:10px}
+.awards div{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;color:var(--dim);font-size:13px}
+.awards div.got{border:1px solid var(--o);background:var(--lock);color:var(--ink)}.awards strong{display:block;font-size:14px}
+summary{cursor:pointer}
+#msg{min-height:1.4em;color:var(--r);font-weight:600}
+
+/* Glass theme */
+:root{--bg:#fdeef6;--card:rgba(255,255,255,.45);--solid:#fff7fb;--ink:#4b1d3f;--dim:#7d5272;--line:rgba(255,255,255,.85);--lock:rgba(244,114,182,.42);--free:rgba(167,139,250,.28);--o:#b5145f;--r:#6d3fc0;--a:#9a5200;--glow1:#ffb3d4;--glow2:#d3bcff;--glow3:#ffd9c2;--shade:rgba(150,50,110,.16)}
+html{background:var(--bg)}
+body{min-height:100vh;font-family:"Avenir Next",Avenir,"Century Gothic",system-ui,sans-serif;background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 12% 10%,var(--glow1),transparent 45%),radial-gradient(circle at 92% 28%,var(--glow2),transparent 48%),radial-gradient(circle at 40% 100%,var(--glow3),transparent 55%),var(--bg)}
+h1,h2,h3,.stats b,.game b.big{font-family:Didot,"Bodoni MT","Playfair Display",Georgia,serif;font-weight:400}
+h1{font-size:clamp(28px,5vw,42px);font-style:italic}
+.game,.stats div,.cols>section,#editor{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 32px var(--shade),inset 0 1px 0 var(--line);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.cols>section,#editor{padding:18px}
+.stats{gap:10px;background:none;border:0;border-radius:0;overflow:visible}
+.stats div{border-radius:18px;text-align:center}
+.cols>section .stats div{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+button,input,select,textarea{border-radius:999px;border-color:var(--line);box-shadow:inset 0 1px 0 var(--line)}
+textarea{border-radius:16px}
+option{background:var(--solid)}
+button{transition:filter .15s}button:hover:not(:disabled){filter:brightness(1.08)}
+button.go{color:#fff;border-color:rgba(255,255,255,.5);background:linear-gradient(120deg,#c81e6c,#8b3fc4);box-shadow:0 6px 18px var(--shade)}
+.day{border-radius:14px;background:linear-gradient(to top,var(--lock) var(--f,0%),var(--card) var(--f,0%))}
+.day.free{background:var(--free)}
+.year .day{border-radius:50%}
+progress{appearance:none;height:10px;border:0;border-radius:99px;overflow:hidden;background:var(--card)}
+progress::-webkit-progress-bar{background:var(--card)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#f472b6,#a78bfa);border-radius:99px}
+progress::-moz-progress-bar{background:linear-gradient(90deg,#f472b6,#a78bfa)}
+.awards div{border-radius:16px;border-style:solid;background:var(--card)}
+.awards div.got{background:linear-gradient(135deg,var(--lock),var(--free));border-color:var(--line)}
+
+/* Bubblegum Sherbert palette (always light) */
+:root{color-scheme:light;--bg:#fff0f1;--card:rgba(255,255,255,.55);--solid:#fff0f1;--ink:#4f2a45;--dim:#7a5570;--line:rgba(255,255,255,.95);--lock:#fa9bcf;--free:#cdd0f8;--o:#a8175c;--r:#514a9e;--a:#8a4b00;--glow1:#ffcae9;--glow2:#cdd0f8;--glow3:#f4dbe9;--shade:rgba(250,155,207,.3)}
+.game{border-color:#fa9bcf}
+button,input,select,textarea{border-color:#f4dbe9}
+button.go{color:var(--ink);border-color:var(--line);background:linear-gradient(120deg,#fa9bcf,#ffcae9 55%,#cdd0f8)}
+progress,progress::-webkit-progress-bar{background:#f4dbe9}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#fa9bcf,#cdd0f8)}
+progress::-moz-progress-bar{background:linear-gradient(90deg,#fa9bcf,#cdd0f8)}
+.awards div.got{background:linear-gradient(135deg,#ffcae9,#cdd0f8)}
+
+/* Calendar jewels */
+.day{isolation:isolate;border:1px solid #fff;background:linear-gradient(to top,#fa9bcf var(--f,0%),#ffcae9 var(--f,0%),rgba(255,255,255,.65) calc(var(--f,0%) + 1px))}
+.day span,.day i{position:relative;z-index:2}
+.day.full,.k.full{background:linear-gradient(145deg,#ffcae9,#fa9bcf);box-shadow:inset 0 2px 3px rgba(255,255,255,.8),0 3px 8px rgba(250,155,207,.45)}
+.day.free,.k.free{background:linear-gradient(145deg,#eceeff,#cdd0f8);box-shadow:inset 0 2px 3px #fff}
+.day.health,.k.health{background:linear-gradient(145deg,#f0fff8,#c5eedd)}
+.k.part{background:linear-gradient(to top,#fa9bcf 50%,#fff 50%)}
+.day.hit,.year .day.hit,.k.hit{background:linear-gradient(120deg,#ff5fb2,#ffd36e,#fff0f1,#b9a4ff,#ff5fb2);background-size:300% 300%;border:2px solid #fff;animation:iris 4s ease infinite,halo 2s ease-in-out infinite}
+.day.hit{z-index:1}
+.day.hit i{background:rgba(255,255,255,.88);border-radius:8px;padding:0 3px}
+.day.hit::before,.day.hit::after{content:"✦";position:absolute;z-index:3;pointer-events:none;color:#fff;text-shadow:0 0 6px #ff2f9a,0 0 12px #ffd36e;animation:twinkle 1.8s ease-in-out infinite}
+.day.hit::before{top:-7px;right:-4px;font-size:18px}
+.day.hit::after{bottom:-4px;left:-3px;font-size:13px;animation-delay:.9s}
+.year .day.hit::before,.year .day.hit::after{display:none}
+@keyframes iris{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes halo{0%,100%{box-shadow:0 0 6px 1px rgba(255,95,178,.6)}50%{box-shadow:0 0 18px 5px rgba(255,95,178,.9),0 0 30px 8px rgba(185,164,255,.6)}}
+@keyframes twinkle{0%,100%{transform:scale(.4) rotate(0);opacity:.2}50%{transform:scale(1.15) rotate(90deg);opacity:1}}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.keys span{display:flex;gap:5px;align-items:center}
+.k{width:16px;height:16px;border-radius:6px;border:1px solid #fff;box-sizing:border-box}
+@media(prefers-reduced-motion:reduce){.day.hit,.k.hit,.day.hit::before,.day.hit::after{animation:none}.day.hit{box-shadow:0 0 12px 3px rgba(255,95,178,.8)}}
+
+@media(max-width:500px){.day{padding:1px}}
+.day.sel,.year .day.sel{outline:3px solid #4f2a45;outline-offset:1px}
+
+/* Logo */
+.brand{display:flex;align-items:center;gap:12px}.brand svg{width:64px;height:64px;display:block;flex:none}
+
+#me{width:76px;height:76px;border-radius:50%;object-fit:cover;border:4px solid #fa9bcf;box-shadow:0 4px 16px var(--shade)}
+#me[hidden]{display:none}
+.brand{flex-wrap:wrap}
+
+#me{width:104px;height:104px}
+#logo[hidden]{display:none}
+.brand #logo svg{width:84px;height:84px}
+
+dialog{max-width:min(92vw,440px);border:2px solid #fa9bcf;border-radius:22px;background:var(--solid);color:var(--ink);padding:22px;box-shadow:0 20px 60px var(--shade)}
+dialog::backdrop{background:rgba(79,42,69,.35);backdrop-filter:blur(6px)}
+dialog .row{margin-top:14px}
+main>.check{margin-top:18px;justify-content:center}
+
+/* Ruined = violet, attempt = teal */
+:root{--r:#6d3fc0;--a:#08706d}
+.day i{width:100%;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.day i b{padding:0 4px;border-radius:99px;font-size:9px;line-height:13px;background:#fff;white-space:nowrap}
+.day i b.r{color:#6d3fc0}.day i b.a{color:#08706d}
+.day.hit i b.r{background:#6d3fc0;color:#fff}.day.hit i b.a{background:#08706d;color:#fff}
+.day.ruin:not(.hit),.day.try:not(.hit){color:#fff;background:linear-gradient(#ffcae9,#ffcae9) left bottom/var(--f,0%) 4px no-repeat,var(--tile);box-shadow:0 3px 8px rgba(79,42,105,.3)}
+.day.ruin{--tile:linear-gradient(145deg,#8b5ad9,#5f32ad)}
+.day.try{--tile:linear-gradient(145deg,#0e8b87,#076360)}
+.day.ruin.try{--tile:linear-gradient(135deg,#6d3fc0 0 50%,#08706d 50%)}
+.k.ruin{background:#6d3fc0}.k.try{background:#08706d}
+@media(max-width:500px){.day i b{font-size:7px;padding:0 2px;line-height:10px}}
+.day.hit i{background:none;padding:0}
+
+/* Edged = amber; mixed days share the tile evenly */
+.counts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.g{color:#a34700}.day i b.g{color:#a34700}.day.hit i b.g{background:#a34700;color:#fff}
+.day.edge:not(.hit){color:#fff;background:linear-gradient(#ffcae9,#ffcae9) left bottom/var(--f,0%) 4px no-repeat,var(--tile);box-shadow:0 3px 8px rgba(79,42,105,.3)}
+.day.edge{--tile:linear-gradient(145deg,#c25a0a,#8f3f00)}
+.day.ruin.edge{--tile:linear-gradient(135deg,#6d3fc0 0 50%,#a34700 50%)}
+.day.try.edge{--tile:linear-gradient(135deg,#08706d 0 50%,#a34700 50%)}
+.day.ruin.try.edge{--tile:linear-gradient(135deg,#6d3fc0 0 33.3%,#08706d 33.3% 66.6%,#a34700 66.6%)}
+.k.edge{background:#a34700}
+@media(max-width:500px){.day i b{line-height:9px}}
+
+/* iPhone */
+body{padding:max(16px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+@media(max-width:500px){
+input,select,textarea{font-size:16px}
+button{min-height:44px}
+.cols{grid-template-columns:minmax(0,1fr)}
+.cols>section,#editor{padding:10px}
+.grid{gap:3px}.day{min-width:0;min-height:0;border-radius:10px}
+.day i{flex-direction:row;justify-content:flex-end;flex-wrap:wrap}
+.day i b{width:7px;height:7px;padding:0;font-size:0;line-height:0;border:1px solid #fff}
+.day i b.r{background:#6d3fc0}.day i b.a{background:#08706d}.day i b.g{background:#a34700}.day i b.o{background:#b5145f}
+}
+</style>
+</head>
+<body>
+<main>
+<p id="install" class="legend" hidden>To install on your iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>. Add it first, then start logging.</p>
+<div class="row" style="justify-content:space-between">
+<div class="brand"><img id="me" alt="Your photo" hidden><span id="logo"></span><h1>Chastity &amp; Orgasm Tracker</h1></div>
+<span class="row"><button id="photoadd">Add photo</button><button id="photodel" hidden>Remove photo</button><input id="photo" type="file" accept="image/*" hidden><button class="go" id="quick">Log today as locked</button></span>
+</div>
+<div class="game">
+<div class="row" style="justify-content:space-between"><span><b class="big" id="points"></b> points</span><h2 id="rank"></h2></div>
+<progress id="rankbar" aria-label="Progress to next rank"></progress>
+<div class="legend" id="ranktext" style="margin:0 0 8px"></div>
+<details><summary id="count"></summary><div class="awards" id="awards"></div>
+<p class="legend">Per day: logged +5, locked 24 h +25 (part day +1 per 2 h), orgasm-free +10, attempt without orgasm +5, orgasm −25 each, ruined −5 each. Every 7th day of a lock streak +100. A day never scores below 0, and health days are never penalised.</p></details>
+</div>
+<div class="stats" id="streaks"></div>
+<label>Lock streak goal (days) <span class="row"><input id="goal" type="number" min="1" max="999" style="width:90px"><span id="goaltext"></span></span></label>
+<progress id="bar" aria-label="Goal progress"></progress>
+<div id="msg" role="status"></div>
+<div class="cols">
+<section>
+<div class="row"><button id="prev" aria-label="Previous">‹</button><h2 id="title" style="min-width:170px;text-align:center"></h2><button id="next" aria-label="Next">›</button><button id="view"></button></div>
+<div id="cal" style="margin-top:10px"></div>
+<div class="legend keys"><span><em class="k full"></em>Locked 24 h</span><span><em class="k part"></em>Part day</span><span><em class="k free"></em>Unlocked</span><span><em class="k health"></em>Health ✚</span><span><em class="k hit"></em>Sissygasm ✦</span><span><em class="k ruin"></em>Ruined</span><span><em class="k try"></em>Attempt</span><span><em class="k edge"></em>Edged</span></div>
+<div class="stats" id="period"></div>
+<div class="row" style="margin-bottom:8px"><button class="go" id="png">Save calendar as PNG</button><button class="go" id="gif">Save animated GIF</button></div>
+<div class="row"><button id="exp">Download backup</button><button id="imp">Restore a backup</button><button id="csv">Export CSV</button><button id="confirm" class="go" hidden></button><input id="file" type="file" accept=".json" hidden></div>
+</section>
+<form id="editor">
+<h3 id="dtitle"></h3>
+<label>Chastity<select name="status"><option value="locked_all">Locked all day</option><option value="locked_part">Locked part of the day</option><option value="unlocked">Unlocked</option></select></label>
+<label>Hours locked<input name="hoursLocked" type="number" min="0" max="24" step="any"></label>
+<div class="counts">
+<label class="o">Orgasms<input name="sissygasms" type="number" min="0" max="999"></label>
+<label class="r">Ruined<input name="ruinedSissygasms" type="number" min="0" max="999"></label>
+<label class="g">Edged (times)<input name="edges" type="number" min="0" max="999"></label>
+<label class="a">Attempts<input name="attempts" type="number" min="0" max="999"></label>
+</div>
+<label class="check"><input name="healthDay" type="checkbox">Health or safety day (streaks pause)</label>
+<details><summary>Extras</summary>
+<div class="three" style="margin:8px 0">
+<label>Plug hours<input name="buttPlugHours" type="number" min="0" max="24" step="any"></label>
+<label>Maid hours<input name="maidOutfitHours" type="number" min="0" max="24" step="any"></label>
+<label>Diaper hours<input name="diaperHours" type="number" min="0" max="24" step="any"></label>
+</div>
+</details>
+<label>Notes<textarea name="notes" rows="3" maxlength="2000"></textarea></label>
+<div id="extra" class="legend" style="margin:0"></div>
+<div class="row"><button class="go">Save day</button><button type="button" id="del">Delete day</button></div>
+</form>
+</div>
+<label class="check"><input id="remindon" type="checkbox">Remind me to change my photo each month</label>
+</main>
+<dialog id="ask" aria-labelledby="asktext"><h3 id="asktext"></h3>
+<div class="row"><button type="button" class="go" id="asknow">Choose photo</button><button type="button" id="asklater">Not this month</button><button type="button" id="asknever">Never remind me</button></div></dialog>
+<dialog id="share" aria-label="Save file"><h3>Your file is ready</h3><div class="row"><button type="button" class="go" id="sharego">Save or share</button><button type="button" id="shareno">Close</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),F=$('editor').elements;
+const KEY='chastity-orgasm-tracker-v2',OLD='chastity-tracker-html-v1';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const date=s=>new Date(s+'T12:00'),shift=(s,n)=>{const d=date(s);d.setDate(d.getDate()+n);return iso(d)};
+const num=v=>Number(v)||0,today=()=>iso(new Date());
+const blank={entries:[],unlocks:[],lockouts:[],rewards:[],punishments:[],ranks:[],ledger:[],awards:[],goal:30};
+let data={...blank},map,cur=date(today()),sel=today(),year=false,pending=null;
+try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD));if(s&&Array.isArray(s.entries))data={...blank,...s}}catch{}
+const index=()=>map=new Map(data.entries.map(e=>[e.date,e]));
+function save(m,quiet){const before=map?Object.keys(score().got):[];index();if(!quiet){const fresh=Object.keys(score().got).filter(n=>!before.includes(n));if(fresh.length)m+=` Achievement unlocked: ${fresh.join(', ')}!`}try{localStorage.setItem(KEY,JSON.stringify(data));$('msg').textContent=m}catch{$('msg').textContent='This browser blocked saving. Download a backup before closing.'}render()}
+const unlocksOn=d=>data.unlocks.filter(u=>String(u.startAt).slice(0,10)<=d&&d<=String(u.endAt).slice(0,10));
+const health=d=>!!map.get(d)?.healthDay||unlocksOn(d).some(u=>u.category==='health');
+const hours=e=>!e?0:e.status==='locked_all'?num(e.hoursLocked??24):e.status==='locked_part'?num(e.hoursLocked):0;
+const locked=e=>e.status==='locked_all'&&hours(e)>=24;
+const clean=e=>!num(e.sissygasms);
+// Health days neither count nor break a streak; a missing day breaks it.
+function streak(test){
+ const first=data.entries.map(e=>e.date).sort()[0];let best=0,run=0;
+ if(first)for(let d=first;d<=today();d=shift(d,1)){
+  if(health(d))continue;const e=map.get(d);
+  if(e&&test(e))best=Math.max(best,++run);else if(e||d!==today())run=0;
+ }
+ return[run,best];
+}
+const RANKS=[[0,'New to the Key'],[250,'Locked Novice'],[1000,'Good Girl'],[3000,'Devoted Good Girl'],[7500,'Keeper of the Cage'],[15000,'Chastity Princess'],[30000,'Chastity Queen']];
+// [name, how to earn, bonus points, stat, target]
+const AWARDS=[
+['First Click','Lock for a full day',50,'full',1],
+['Weekend Locked','3-day lock streak',75,'lock',3],
+['One Week Sealed','7-day lock streak',200,'lock',7],
+['Fortnight Sealed','14-day lock streak',400,'lock',14],
+['Locked Month','30-day lock streak',1000,'lock',30],
+['Season in Steel','90-day lock streak',3000,'lock',90],
+['Year of the Key','365-day lock streak',15000,'lock',365],
+['Holding On','7 days orgasm-free in a row',150,'clean',7],
+['True Denial','30 days orgasm-free in a row',750,'clean',30],
+['Iron Will','90 days orgasm-free in a row',2500,'clean',90],
+['Hundred Hours','100 hours locked',100,'hours',100],
+['Thousand Hours','1,000 hours locked',1000,'hours',1000],
+['First Little Sissygasm','Log your first orgasm',25,'o',1],
+['Ten Times a Sissy','Log 10 orgasms',100,'o',10],
+['First Ruin','Log a ruined orgasm',50,'r',1],
+['Ruined Ten','Log 10 ruined orgasms',200,'r',10],
+['So Close','Log 25 attempts',150,'a',25],
+['Maid to Serve','10 hours in maid outfit',150,'maid',10],
+['Filled and Locked','24 total plug hours',150,'plug',24],
+['Faithful Diarist','Log 30 days',150,'logged',30],
+];
+function score(){
+ const t={full:0,lock:0,clean:0,hours:0,o:0,r:0,a:0,maid:0,plug:0,logged:0},got={},days={};
+ let points=0,ls=0,cs=0;
+ const first=data.entries.map(e=>e.date).sort()[0];
+ if(first)for(let d=first;d<=today();d=shift(d,1)){
+  const e=map.get(d),h=health(d);
+  if(!e){if(!h&&d!==today())ls=cs=0;continue}
+  const o=num(e.sissygasms),r=num(e.ruinedSissygasms),a=num(e.attempts),full=locked(e);
+  let p=5+(full?25:Math.floor(hours(e)/2))+(o?0:10)+(a&&!o?5:0)-25*o-5*r;
+  if(!h){ls=full?ls+1:0;cs=o?0:cs+1;if(full&&ls%7===0)p+=100}
+  else p=5;
+  points+=days[d]=Math.max(0,p);
+  t.logged++;t.full+=full&&!h;t.hours+=hours(e);t.o+=o;t.r+=r;t.a+=a;
+  t.maid+=num(e.maidOutfitHours);t.plug+=num(e.buttPlugHours);
+  t.lock=Math.max(t.lock,ls);t.clean=Math.max(t.clean,cs);
+  for(const [n,,bonus,k,goal] of AWARDS)if(!got[n]&&t[k]>=goal){got[n]=d;points+=bonus}
+ }
+ return{points,got,days,t};
+}
+function game(){
+ const{points,got,t}=score(),i=RANKS.filter(x=>points>=x[0]).length-1,next=RANKS[i+1];
+ $('points').textContent=points.toLocaleString();$('rank').textContent=RANKS[i][1];
+ $('rankbar').max=next?next[0]-RANKS[i][0]:1;$('rankbar').value=next?points-RANKS[i][0]:1;
+ $('ranktext').textContent=next?`${(next[0]-points).toLocaleString()} points to ${next[1]}`:'Top rank reached';
+ $('count').textContent=`Achievements: ${Object.keys(got).length} of ${AWARDS.length} earned`;
+ $('awards').innerHTML=AWARDS.map(([n,how,b,k,goal])=>`<div class="${got[n]?'got':''}"><strong>${got[n]?'★':'☆'} ${n}</strong>${how} · +${b}<br>${got[n]?'Earned '+got[n]:Math.floor(t[k])+' / '+goal}</div>`).join('');
+}
+const tiles=(id,list)=>$(id).innerHTML=list.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+function month(y,m){
+ const g=document.createElement('div');g.className='grid';
+ g.innerHTML=[...'MTWTFSS'].map(x=>`<small>${x}</small>`).join('')+'<span></span>'.repeat((new Date(y,m,1).getDay()+6)%7);
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+  const d=iso(new Date(y,m,n)),e=map.get(d),b=document.createElement('button');
+  b.type='button';b.className='day'+(d===today()?' today':'')+(d===sel?' sel':'')+(e&&!hours(e)?' free':'')+(num(e?.sissygasms)?' hit':'')+(e&&locked(e)?' full':'')+(health(d)?' health':'')+(num(e?.ruinedSissygasms)?' ruin':'')+(num(e?.attempts)?' try':'')+(num(e?.edges)?' edge':'');
+  b.disabled=d>today();b.style.setProperty('--f',Math.min(100,hours(e)/.24)+'%');
+  const marks=[['sissygasms','✦','o'],['ruinedSissygasms','RUIN','r'],['attempts','TRY','a'],['edges','EDGE','g']].map(([k,t,c])=>num(e?.[k])?`<b class="${c}">${t}${num(e[k])>1?'×'+num(e[k]):''}</b>`:'').join('');
+  b.innerHTML=`<span>${year?'':n}${health(d)?' ✚':''}</span><i>${marks}</i>`;
+  b.title=b.ariaLabel=`${d}: ${e?hours(e)+' h locked, '+num(e.sissygasms)+' orgasms':'not logged'}`;
+  b.onclick=()=>{sel=d;cur=date(d);year=false;render();fill()};
+  g.append(b);
+ }
+ return g;
+}
+function render(){
+ showPhoto();
+ game();
+ const y=cur.getFullYear(),m=cur.getMonth(),[ls,lb]=streak(locked),[cs,cb]=streak(clean);
+ const last=data.entries.filter(e=>num(e.sissygasms)&&e.date<=today()).map(e=>e.date).sort().pop();
+ tiles('streaks',[[ls,`day lock streak (best ${lb})`],[cs,`day orgasm-free streak (best ${cb})`],[last?Math.round((date(today())-date(last))/864e5):'–','days since last orgasm']]);
+ const goal=data.goal||30;$('goal').value=goal;$('bar').max=goal;$('bar').value=Math.min(ls,goal);
+ $('goaltext').textContent=ls>=goal?'Goal reached':`${goal-ls} to go`;
+ $('title').textContent=year?y:cur.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ $('view').textContent=year?'Show month':'Show year';
+ const cal=$('cal');cal.innerHTML='';cal.className=year?'year':'';
+ if(year)for(let i=0;i<12;i++){const s=document.createElement('div');s.innerHTML=`<h3>${new Date(y,i).toLocaleString(undefined,{month:'short'})}</h3>`;s.append(month(y,i));cal.append(s)}
+ else cal.append(month(y,m));
+ const pre=iso(cur).slice(0,year?4:7),es=data.entries.filter(e=>e.date.startsWith(pre)),sum=f=>Math.round(es.reduce((a,e)=>a+f(e),0)*10)/10;
+ tiles('period',[[es.length,'days logged'],[sum(e=>hours(e)>0?1:0),'days with lock time'],[sum(hours),'hours locked'],[sum(e=>num(e.sissygasms)),'orgasms'],[sum(e=>num(e.ruinedSissygasms)),'ruined'],[sum(e=>num(e.attempts)),'attempts'],[sum(e=>num(e.edges)),'edges']]);
+}
+function fill(){
+ const e=map.get(sel)||{status:'locked_all',hoursLocked:24};
+ $('dtitle').textContent=date(sel).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ for(const f of F){if(!f.name)continue;if(f.type==='checkbox')f.checked=!!e[f.name];else f.value=f.name==='status'?(e.status==='not_locked'?'unlocked':e.status):e[f.name]??(['sissygasms','ruinedSissygasms','attempts','edges'].includes(f.name)?0:'')}
+ F.hoursLocked.value=hours(e);
+ $('extra').textContent=unlocksOn(sel).map(u=>`Unlock recorded (${u.category}): ${u.reason||'no reason given'}`).join('; ');
+ if(map.has(sel))$('extra').textContent+=` Points for this day: ${score().days[sel]??0}.`;
+ $('del').hidden=!map.has(sel);$('del').textContent='Delete day';
+}
+F.status.onchange=()=>F.hoursLocked.value={locked_all:24,locked_part:12,unlocked:0}[F.status.value];
+$('editor').onsubmit=ev=>{
+ ev.preventDefault();
+ const old=map.get(sel),e={id:Math.max(0,...data.entries.map(x=>num(x.id)))+1,diaperChanges:0,analPenetration:false,...old,date:sel};
+ for(const f of F)if(f.name)e[f.name]=f.type==='checkbox'?f.checked:f.type==='number'?(f.value===''?null:num(f.value)):f.value;
+ for(const k of['sissygasms','ruinedSissygasms','attempts','edges','hoursLocked'])e[k]=num(e[k]);
+ if(e.status==='unlocked')e.hoursLocked=0;
+ else if(e.status==='locked_all'&&e.hoursLocked<24)e.status='locked_part';
+ e.diaperWorn=e.diaperHours>0||(!!old?.diaperWorn&&e.diaperHours===null);
+ data.entries=data.entries.filter(x=>x.date!==sel).concat(e);save('Day saved.');fill();
+};
+$('quick').onclick=()=>{
+ sel=today();cur=date(sel);year=false;
+ if(map.has(sel))$('msg').textContent='Today is already logged. Edit it in the day panel.';
+ else{data.entries.push({id:Date.now(),date:sel,status:'locked_all',hoursLocked:24,sissygasms:0,ruinedSissygasms:0,attempts:0,diaperWorn:false,diaperHours:null,diaperChanges:0,analPenetration:false,notes:''});save('Today logged as locked.')}
+ render();fill();
+};
+$('del').onclick=()=>{if($('del').textContent==='Delete day'){$('del').textContent='Tap again to delete';return}data.entries=data.entries.filter(e=>e.date!==sel);save('Day deleted.');fill()};
+const step=n=>{cur=year?new Date(cur.getFullYear()+n,0,1,12):new Date(cur.getFullYear(),cur.getMonth()+n,1,12);render()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('view').onclick=()=>{year=!year;render()};
+$('goal').onchange=()=>{data.goal=Math.max(1,num($('goal').value));save('Goal saved.')};
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let ready=null;
+$('sharego').onclick=async()=>{try{await navigator.share({files:[ready]});$('share').close()}catch(err){if(err.name!=='AbortError')$('msg').textContent='Sharing did not work on this device.'}};
+$('shareno').onclick=()=>$('share').close();
+function download(name,text){
+ const type={png:'image/png',gif:'image/gif',json:'application/json',csv:'text/csv'}[name.split('.').pop()];
+ ready=new File([text],name,{type});
+ if(isIOS&&navigator.canShare?.({files:[ready]})){$('share').showModal();return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
+$('exp').onclick=()=>download(`tracker-backup-${today()}.json`,JSON.stringify({app:'chastity-tracker-html',version:1,exportedAt:new Date().toISOString(),data},null,2));
+$('csv').onclick=()=>{const k=['date','status','hoursLocked','sissygasms','ruinedSissygasms','attempts','edges','notes'];download('tracker.csv',[k.join(),...[...data.entries].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>k.map(x=>`"${String(e[x]??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')}"`).join())].join('\n'))};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async ev=>{
+ const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),d=j.data||j;
+  if(!d.entries.every(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date)))throw 0;
+  pending={...blank,...d};$('confirm').hidden=false;$('confirm').textContent=`Replace my data with ${d.entries.length} days`;
+ }catch{$('msg').textContent='That file is not a tracker backup. Choose a .json backup.'}
+};
+$('confirm').onclick=()=>{data=pending;$('confirm').hidden=true;save('Backup restored.',true);fill()};
+// Calendar picture export (month or year, whichever is showing). Notes are never included.
+function paint(t,scale){
+ const Y=cur.getFullYear(),months=year?[...Array(12).keys()]:[cur.getMonth()],S=year?36:104,cols=year?3:1;
+ const mw=S*7,mh=S*6+(year?52:34),c=document.createElement('canvas');
+ const top0=180;const W0=cols*mw+(cols+1)*28,H0=top0+100+Math.ceil(months.length/cols)*(mh+16)+54;c.width=W0*scale;c.height=H0*scale;
+ const x=c.getContext('2d',{willReadFrequently:true});x.scale(scale,scale);x.imageSmoothingQuality='high';
+ const text=(s,px,py,size,color='#4f2a45',align='center')=>{x.font=`bold ${size}px Georgia,serif`;x.fillStyle=color;x.textAlign=align;x.textBaseline='middle';x.fillText(s,px,py)};
+ const box=(px,py,w,h,r)=>{x.beginPath();x.roundRect(px,py,w,h,r)};
+ const grad=(px,py,w,h,list,shift=0)=>{const g=x.createLinearGradient(px-w*shift,py-h*shift,px+w*(2-shift),py+h*(2-shift));list.forEach((k,i)=>g.addColorStop(i/(list.length-1),k));return g};
+ x.fillStyle='#fff0f1';x.fillRect(0,0,W0,H0);
+ text(year?String(Y):cur.toLocaleDateString(undefined,{month:'long',year:'numeric'}),W0/2,top0+50,42);
+ const px=W0/2;
+ if(face?.complete&&face.naturalWidth){
+  x.save();x.beginPath();x.arc(px,105,84,0,7);x.clip();x.drawImage(face,px-84,21,168,168);x.restore();
+  x.beginPath();x.arc(px,105,86,0,7);x.lineWidth=8;x.strokeStyle='#fa9bcf';x.stroke();
+ }else if(lockArt.complete&&lockArt.naturalWidth)x.drawImage(lockArt,px-88,17,176,176);
+ months.forEach((m,n)=>{
+  const ox=28+(n%cols)*(mw+28),oy=top0+92+Math.floor(n/cols)*(mh+16),top=oy+(year?48:30);
+  if(year)text(new Date(Y,m).toLocaleString(undefined,{month:'long'}),ox+mw/2,oy+12,19);
+  [...'MTWTFSS'].forEach((w,i)=>text(w,ox+i*S+S/2,top-14,year?11:15,'#7a5570'));
+  const off=(new Date(Y,m,1).getDay()+6)%7,hits=[];
+  for(let day=1;day<=new Date(Y,m+1,0).getDate();day++){
+   const d=iso(new Date(Y,m,day)),e=map.get(d),i=off+day-1,px=ox+(i%7)*S+3,py=top+Math.floor(i/7)*S+3,w=S-6;
+   if(num(e?.sissygasms)){hits.push({d,e,day,px,py,w});continue}
+   cell(d,e,day,px,py,w);
+  }
+  for(const h of hits)cell(h.d,h.e,h.day,h.px,h.py,h.w,true);
+ });
+ function cell(d,e,day,px,py,w,hit){
+  x.save();x.globalAlpha=d>today()?.45:1;box(px,py,w,w,w*.22);
+  if(hit){x.shadowColor='#ff3fa0';x.shadowBlur=scale*w*(.16+.14*Math.sin(t*2*Math.PI));x.fillStyle=grad(px,py,w,w,['#ff5fb2','#ffd36e','#fff6f7','#b9a4ff','#ff5fb2','#ffd36e','#fff6f7','#b9a4ff','#ff5fb2'],t)}
+  else if(num(e?.ruinedSissygasms)||num(e?.attempts)||num(e?.edges)){
+   const list=[['ruinedSissygasms',['#8b5ad9','#5f32ad']],['attempts',['#0e8b87','#076360']],['edges',['#c25a0a','#8f3f00']]].filter(k=>num(e[k[0]])).map(k=>k[1]);
+   if(list.length===1)x.fillStyle=grad(px,py,w/2,w/2,list[0]);
+   else{const g=x.createLinearGradient(px,py,px+w,py+w);list.forEach((c,i)=>{g.addColorStop(i/list.length,c[1]);g.addColorStop((i+1)/list.length,c[1])});x.fillStyle=g}
+  }else x.fillStyle=health(d)?'#c5eedd':e&&!hours(e)?'#cdd0f8':e&&locked(e)?grad(px,py,w/2,w/2,['#ffcae9','#fa9bcf']):'#ffffff';
+  x.fill();x.shadowBlur=0;x.save();x.clip();
+  const ruin=num(e?.ruinedSissygasms),att=num(e?.attempts),edge=num(e?.edges),dark=!hit&&(ruin||att||edge),f=Math.min(1,hours(e)/24);
+  if(dark){x.fillStyle='#ffcae9';x.fillRect(px,py+w*.93,w*f,w*.07)}
+  else if(!hit&&e&&f&&!locked(e)){x.fillStyle='#fa9bcf';x.fillRect(px,py+w*(1-f),w,w*f)}
+  x.restore();
+  text(day+(health(d)?' ✚':''),px+w*.24,py+w*.2,w*.22,dark?'#fff':'#4f2a45');
+  const tags=[hit&&['✦','#b5145f',num(e.sissygasms),'✦ '],ruin&&['RUIN','#6d3fc0',ruin,'RUIN '],att&&['TRY','#08706d',att,'TRY '],edge&&['EDGE','#a34700',edge,'EDGE ']].filter(Boolean);
+  tags.forEach(([s,color,count,label],i)=>{
+   if(year){if(!hit)return;box(px+3+i*w*.32,py+w*.62,w*.27,w*.27,w);x.fillStyle=color;x.fill();return}
+   const ty=py+w*(.84-.175*i);box(px+w*.4,ty-w*.078,w*.55,w*.156,w);x.fillStyle=hit?color:'#fff';x.fill();
+   text(count>1||s==='✦'?label+count:s,px+w*.675,ty+1,w*.115,hit?'#fff':color);
+  });
+  if(hit)for(const [dx,dy,phase] of[[.95,.05,0],[.05,.95,.5],[.8,.4,.25]]){
+   const k=Math.abs(Math.sin((t+phase)*Math.PI)),r=w*.2*k,cx=px+w*dx,cy=py+w*dy;
+   x.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4+t*Math.PI/2,l=i%2?r*.28:r;x.lineTo(cx+l*Math.cos(q),cy+l*Math.sin(q))}
+   x.closePath();x.fillStyle='#fff';x.shadowColor='#ff2f9a';x.shadowBlur=8*scale;x.fill();x.shadowBlur=0;
+  }
+  x.restore();
+ }
+ const keys=[['Locked','#fa9bcf'],['Unlocked','#cdd0f8'],['Sissygasm','#ffd36e'],['Ruined','#6d3fc0'],['Attempt','#08706d'],['Edged','#a34700']],kw=(W0-40)/keys.length;
+ keys.forEach(([label,color],i)=>{const lx=20+i*kw+kw*.12;box(lx,H0-39,18,18,6);x.fillStyle=color;x.fill();text(label,lx+25,H0-30,year?16:15,'#4f2a45','left')});
+ return c;
+}
+// Minimal animated GIF writer (256-colour palette, LZW, loops forever).
+function makeGif(frames,w,h,delay){
+ const count=new Map(),key=(p,i)=>(p[i]>>3)<<10|(p[i+1]>>3)<<5|p[i+2]>>3;
+ for(const p of frames)for(let i=0;i<p.length;i+=4){const k=key(p,i);let v=count.get(k);if(!v)count.set(k,v=[0,0,0,0]);v[0]++;v[1]+=p[i];v[2]+=p[i+1];v[3]+=p[i+2]}
+ const all=[...count.values()].sort((a,b)=>b[0]-a[0]).map(v=>[1,2,3].map(j=>Math.round(v[j]/v[0]))),pal=[],rest=[];
+ for(const q of all){if(pal.length<256&&pal.every(p=>(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2>220))pal.push(q);else rest.push(q)}
+ pal.push(...rest.slice(0,256-pal.length));
+ const near=new Map();
+ for(const[k,v]of count){let best=0,bd=1e9;pal.forEach((q,i)=>{const d=(q[0]-v[1]/v[0])**2+(q[1]-v[2]/v[0])**2+(q[2]-v[3]/v[0])**2;if(d<bd){bd=d;best=i}});near.set(k,best)}
+ const out=[],word=n=>out.push(n&255,n>>8),str=s=>{for(const ch of s)out.push(ch.charCodeAt(0))};
+ str('GIF89a');word(w);word(h);out.push(0xf7,0,0);
+ for(let i=0;i<256;i++)out.push(...(pal[i]||[0,0,0]));
+ out.push(0x21,0xff,11);str('NETSCAPE2.0');out.push(3,1,0,0,0);
+ for(const p of frames){
+  out.push(0x21,0xf9,4,4);word(delay);out.push(0,0,0x2c);word(0);word(0);word(w);word(h);out.push(0,8);
+  const bytes=[];let buf=0,bits=0,size=9,next=258,dict=new Map();
+  const emit=code=>{buf|=code<<bits;bits+=size;while(bits>=8){bytes.push(buf&255);buf>>=8;bits-=8}};
+  emit(256);let prev=near.get(key(p,0));
+  for(let i=4;i<p.length;i+=4){
+   const px=near.get(key(p,i)),k=prev<<8|px,hit=dict.get(k);
+   if(hit!==undefined){prev=hit;continue}
+   emit(prev);
+   if(next<4096){if(next===1<<size)size++;dict.set(k,next++)}else{emit(256);dict=new Map();size=9;next=258}
+   prev=px;
+  }
+  emit(prev);emit(257);if(bits)bytes.push(buf&255);
+  for(let i=0;i<bytes.length;i+=255){const part=bytes.slice(i,i+255);out.push(part.length);for(const b of part)out.push(b)}
+  out.push(0);
+ }
+ out.push(0x3b);return new Uint8Array(out);
+}
+const pictureName=ext=>`calendar-${iso(cur).slice(0,year?4:7)}.${ext}`;
+// Stamp 300 DPI into a PNG (a pHYs chunk placed right after the header).
+async function at300dpi(blob){
+ const b=new Uint8Array(await blob.arrayBuffer()),chunk=new Uint8Array(21),v=new DataView(chunk.buffer);
+ v.setUint32(0,9);chunk.set([112,72,89,115],4);v.setUint32(8,11811);v.setUint32(12,11811);chunk[16]=1;
+ let crc=~0;for(const n of chunk.subarray(4,17)){crc^=n;for(let k=0;k<8;k++)crc=crc>>>1^(0xedb88320&-(crc&1))}
+ v.setUint32(17,~crc>>>0);
+ return new Blob([b.subarray(0,33),chunk,b.subarray(33)],{type:'image/png'});
+}
+$('png').onclick=()=>paint(.15,year?3:4).toBlob(async b=>{
+ if(b)download(pictureName('png'),await at300dpi(b));else $('msg').textContent='This device could not make so large a picture. Try the month view.';
+});
+$('gif').onclick=async()=>{
+ const btn=$('gif');btn.disabled=true;$('msg').textContent='Making your GIF, this can take a few seconds…';
+ await new Promise(r=>setTimeout(r,50));
+ const build=scale=>{let w,h;const frames=[...Array(16).keys()].map(i=>{const c=paint(i/16,scale);w=c.width;h=c.height;const p=c.getContext('2d').getImageData(0,0,w,h).data;c.width=c.height=0;return p});
+  return makeGif(frames,w,h,10)};
+ try{let file;try{file=build(isIOS?(year?1:1.5):2)}catch{file=build(1)}
+  download(pictureName('gif'),file);$('msg').textContent='GIF saved to your downloads.';
+ }catch{$('msg').textContent='The GIF could not be made. Try the month view or save a PNG.'}
+ btn.disabled=false;
+};
+// Heart Lock logo, drawn on a 100×100 canvas in the palette colours.
+const P='#4f2a45',H='#fa9bcf',B='#ffcae9',V='#cdd0f8',W='#fff';
+const heart=(x,y,s,f,extra='')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 14C-22 0-18-18-7-18C-3-18 0-15 0-11C0-15 3-18 7-18C18-18 22 0 0 14Z" fill="${f}" ${extra}/>`;
+const hole=(x,y,f)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${f}"/><path d="M${x-2.5} ${y+2}h5l2 12h-9z" fill="${f}"/>`;
+const shackle=y=>`<path d="M32 ${y}V${y-14}a18 18 0 0 1 36 0V${y}" fill="none" stroke="${P}" stroke-width="7" stroke-linecap="round"/>`;
+const HEART_LOCK=`<circle cx="50" cy="50" r="48" fill="${B}"/>${shackle(46)}${heart(50,62,1.65,H,`stroke="${W}" stroke-width="2"`)}${hole(50,55,P)}`;
+const svg=(art,name)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="${name} logo">${art}</svg>`;
+$('logo').innerHTML=svg(HEART_LOCK,'Heart Lock');
+// Your photo: cropped square, shrunk, and kept only in this browser (and in your backups).
+let face=null;
+// The Heart Lock is used until a photo is added.
+const lockArt=new Image();lockArt.src='data:image/svg+xml,'+encodeURIComponent(svg(HEART_LOCK,'Heart Lock'));
+function showPhoto(){
+ const src=String(data.photo||'').startsWith('data:image/')?data.photo:'';
+ $('me').hidden=$('photodel').hidden=!src;$('logo').hidden=!!src;$('photoadd').textContent=src?'Change photo':'Add photo';
+ if(!src){face=null;$('me').removeAttribute('src')}
+ else if($('me').getAttribute('src')!==src){$('me').src=src;face=new Image();face.src=src}
+}
+$('photoadd').onclick=()=>$('photo').click();
+$('photo').onchange=async ev=>{
+ const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ try{const img=await createImageBitmap(f),s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=800;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,800,800);x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,800,800);
+  data.photo=c.toDataURL('image/jpeg',.9);data.photoPrompt=today().slice(0,7);save('Photo saved.',true);
+ }catch{$('msg').textContent='That picture could not be opened. Try a JPG or PNG.'}
+};
+$('photodel').onclick=()=>{delete data.photo;save('Photo removed.',true)};
+// Photo prompt: the first visit, then the first visit of each new month.
+function remind(){
+ $('remindon').checked=!data.noPhotoReminder;
+ if(data.noPhotoReminder||data.photoPrompt===today().slice(0,7)||$('ask').open)return;
+ $('asktext').textContent=data.photo?'A new month has started. Time for a new photo!':'Add your picture to your tracker. It stays on this device.';
+ $('ask').showModal();
+}
+const answered=()=>{data.photoPrompt=today().slice(0,7);save('',true);$('ask').close()};
+$('asknow').onclick=()=>{$('ask').close();$('photo').click()};
+$('asklater').onclick=answered;
+$('ask').oncancel=ev=>{ev.preventDefault();answered()};
+$('asknever').onclick=()=>{data.noPhotoReminder=true;answered();remind()};
+$('remindon').onchange=()=>{data.noPhotoReminder=!$('remindon').checked;if(!data.noPhotoReminder)delete data.photoPrompt;save('Reminder setting saved.',true);remind()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();remind()}});
+index();render();fill();remind();
+$('install').hidden=!(isIOS&&!navigator.standalone&&location.protocol==='https:');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

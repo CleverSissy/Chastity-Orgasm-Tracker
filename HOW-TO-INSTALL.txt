@@ -1,0 +1,16 @@
+PUT IT ONLINE (once)
+1. Unzip this folder.
+2. Upload all the files in it to a web host that serves static sites over https
+   (GitHub Pages and Netlify are examples). Check the host's content rules first.
+3. Copy the web address it gives you. Send that address to anyone who wants the app.
+
+INSTALL ON AN IPHONE (iOS 16 or newer)
+1. Open the address in Safari.
+2. Tap the Share button, then "Add to Home Screen", then "Add".
+3. Open it from the new "My Tracker" icon and start there.
+
+GOOD TO KNOW
+- Each person's entries and photo stay on their own phone. Nothing is shared between users.
+- Anyone with the address can open a blank copy of the app.
+- Deleting the icon or clearing website data can erase entries. Use "Download backup" regularly and save it to Files.
+- To move from another copy, download a backup there, then use "Restore a backup" here.
