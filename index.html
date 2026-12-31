@@ -160,6 +160,14 @@ button{min-height:44px}
 .day i b{width:7px;height:7px;padding:0;font-size:0;line-height:0;border:1px solid #fff}
 .day i b.r{background:#6d3fc0}.day i b.a{background:#08706d}.day i b.g{background:#a34700}.day i b.o{background:#b5145f}
 }
+
+/* Day popup */
+.cols{grid-template-columns:minmax(0,1fr)!important;max-width:680px;margin-inline:auto}
+#day{width:min(94vw,440px);max-height:90vh;max-height:90dvh;padding:0;overflow:auto;overscroll-behavior:contain}
+#day #editor{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+#msg{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:max-content;max-width:92vw;min-height:0;background:var(--solid);border:1px solid #fa9bcf;border-radius:16px;padding:8px 14px;box-shadow:0 8px 24px var(--shade)}
+#msg:empty{display:none}
+#editor>.row:last-child{position:sticky;bottom:0;margin:0 -14px -14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--solid);z-index:2}
 </style>
 </head>
 <body>
@@ -189,8 +197,9 @@ button{min-height:44px}
 <div class="row" style="margin-bottom:8px"><button class="go" id="png">Save calendar as PNG</button><button class="go" id="gif">Save animated GIF</button></div>
 <div class="row"><button id="exp">Download backup</button><button id="imp">Restore a backup</button><button id="csv">Export CSV</button><button id="confirm" class="go" hidden></button><input id="file" type="file" accept=".json" hidden></div>
 </section>
+<dialog id="day" aria-labelledby="dtitle">
 <form id="editor">
-<h3 id="dtitle"></h3>
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 id="dtitle"></h3><button type="button" id="close" aria-label="Close" autofocus>✕</button></div>
 <label>Chastity<select name="status"><option value="locked_all">Locked all day</option><option value="locked_part">Locked part of the day</option><option value="unlocked">Unlocked</option></select></label>
 <label>Hours locked<input name="hoursLocked" type="number" min="0" max="24" step="any"></label>
 <div class="counts">
@@ -211,6 +220,7 @@ button{min-height:44px}
 <div id="extra" class="legend" style="margin:0"></div>
 <div class="row"><button class="go">Save day</button><button type="button" id="del">Delete day</button></div>
 </form>
+</dialog>
 </div>
 <label class="check"><input id="remindon" type="checkbox">Remind me to change my photo each month</label>
 </main>
@@ -227,7 +237,7 @@ const blank={entries:[],unlocks:[],lockouts:[],rewards:[],punishments:[],ranks:[
 let data={...blank},map,cur=date(today()),sel=today(),year=false,pending=null;
 try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD));if(s&&Array.isArray(s.entries))data={...blank,...s}}catch{}
 const index=()=>map=new Map(data.entries.map(e=>[e.date,e]));
-function save(m,quiet){const before=map?Object.keys(score().got):[];index();if(!quiet){const fresh=Object.keys(score().got).filter(n=>!before.includes(n));if(fresh.length)m+=` Achievement unlocked: ${fresh.join(', ')}!`}try{localStorage.setItem(KEY,JSON.stringify(data));$('msg').textContent=m}catch{$('msg').textContent='This browser blocked saving. Download a backup before closing.'}render()}
+function save(m,quiet){clearTimeout(toast);toast=setTimeout(()=>$('msg').textContent='',6000);const before=map?Object.keys(score().got):[];index();if(!quiet){const fresh=Object.keys(score().got).filter(n=>!before.includes(n));if(fresh.length)m+=` Achievement unlocked: ${fresh.join(', ')}!`}try{localStorage.setItem(KEY,JSON.stringify(data));$('msg').textContent=m}catch{$('msg').textContent='This browser blocked saving. Download a backup before closing.'}render()}
 const unlocksOn=d=>data.unlocks.filter(u=>String(u.startAt).slice(0,10)<=d&&d<=String(u.endAt).slice(0,10));
 const health=d=>!!map.get(d)?.healthDay||unlocksOn(d).some(u=>u.category==='health');
 const hours=e=>!e?0:e.status==='locked_all'?num(e.hoursLocked??24):e.status==='locked_part'?num(e.hoursLocked):0;
@@ -304,7 +314,7 @@ function month(y,m){
   const marks=[['sissygasms','✦','o'],['ruinedSissygasms','RUIN','r'],['attempts','TRY','a'],['edges','EDGE','g']].map(([k,t,c])=>num(e?.[k])?`<b class="${c}">${t}${num(e[k])>1?'×'+num(e[k]):''}</b>`:'').join('');
   b.innerHTML=`<span>${year?'':n}${health(d)?' ✚':''}</span><i>${marks}</i>`;
   b.title=b.ariaLabel=`${d}: ${e?hours(e)+' h locked, '+num(e.sissygasms)+' orgasms':'not logged'}`;
-  b.onclick=()=>{sel=d;cur=date(d);year=false;render();fill()};
+  b.onclick=()=>{sel=d;cur=date(d);render();fill();$('day').showModal()};
   g.append(b);
  }
  return g;
@@ -343,15 +353,19 @@ $('editor').onsubmit=ev=>{
  if(e.status==='unlocked')e.hoursLocked=0;
  else if(e.status==='locked_all'&&e.hoursLocked<24)e.status='locked_part';
  e.diaperWorn=e.diaperHours>0||(!!old?.diaperWorn&&e.diaperHours===null);
- data.entries=data.entries.filter(x=>x.date!==sel).concat(e);save('Day saved.');fill();
+ data.entries=data.entries.filter(x=>x.date!==sel).concat(e);$('day').close();save('Day saved.');fill();
 };
+$('close').onclick=()=>$('day').close();
+// Tapping outside the popup closes it without saving.
+$('day').onclick=ev=>{if(ev.target===$('day'))$('day').close()};
+let toast;
 $('quick').onclick=()=>{
  sel=today();cur=date(sel);year=false;
- if(map.has(sel))$('msg').textContent='Today is already logged. Edit it in the day panel.';
+ if(map.has(sel))$('msg').textContent='Today is already logged. Tap today to edit it.';
  else{data.entries.push({id:Date.now(),date:sel,status:'locked_all',hoursLocked:24,sissygasms:0,ruinedSissygasms:0,attempts:0,diaperWorn:false,diaperHours:null,diaperChanges:0,analPenetration:false,notes:''});save('Today logged as locked.')}
  render();fill();
 };
-$('del').onclick=()=>{if($('del').textContent==='Delete day'){$('del').textContent='Tap again to delete';return}data.entries=data.entries.filter(e=>e.date!==sel);save('Day deleted.');fill()};
+$('del').onclick=()=>{if($('del').textContent==='Delete day'){$('del').textContent='Tap again to delete';return}data.entries=data.entries.filter(e=>e.date!==sel);$('day').close();save('Day deleted.');fill()};
 const step=n=>{cur=year?new Date(cur.getFullYear()+n,0,1,12):new Date(cur.getFullYear(),cur.getMonth()+n,1,12);render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('view').onclick=()=>{year=!year;render()};
 $('goal').onchange=()=>{data.goal=Math.max(1,num($('goal').value));save('Goal saved.')};
