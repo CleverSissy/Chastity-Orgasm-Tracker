@@ -281,6 +281,17 @@ label[hidden]{display:none}
 #awards .card.next{border:2px solid #fa9bcf}
 #awards .card.wait{opacity:.65;border-style:dashed}
 #awards .card.done em{background:#fff;color:#a8175c}
+#who{flex:1;white-space:nowrap;overflow:hidden;overflow-wrap:normal}
+#profile .row select{width:auto;min-width:120px}
+.page{width:min(96vw,520px);max-height:90vh;max-height:90dvh;overflow:auto;padding:0 16px 16px}
+.phead{position:sticky;top:0;background:var(--solid);display:flex;justify-content:space-between;align-items:center;padding:12px 0;z-index:2}
+.phead button{width:44px;height:44px;padding:0;border-radius:50%}
+.page h4{margin:16px 0 4px}
+.bars{display:flex;align-items:flex-end;gap:3px}
+.bars div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:9px}
+.bars i{display:block;width:100%;min-height:2px;border-radius:5px 5px 0 0}
+.fact{border:1px solid #fa9bcf;border-radius:14px;padding:12px;background:var(--card)}
+.page label{margin-top:10px}
 </style>
 </head>
 <body>
@@ -530,7 +541,7 @@ $('confirm').onclick=()=>{data=pending;$('confirm').hidden=true;save('Backup res
 function paint(t,scale){
  const Y=cur.getFullYear(),months=year?[...Array(12).keys()]:[cur.getMonth()],S=year?36:104,cols=year?3:1;
  const mw=S*7,mh=S*6+(year?52:34),c=document.createElement('canvas');
- const top0=180;const W0=cols*mw+(cols+1)*28,H0=top0+100+Math.ceil(months.length/cols)*(mh+16)+54;c.width=W0*scale;c.height=H0*scale;
+ const top0=data.name?250:180;const W0=cols*mw+(cols+1)*28,H0=top0+100+Math.ceil(months.length/cols)*(mh+16)+54;c.width=W0*scale;c.height=H0*scale;
  const x=c.getContext('2d',{willReadFrequently:true});x.scale(scale,scale);x.imageSmoothingQuality='high';
  const text=(s,px,py,size,color='#4f2a45',align='center')=>{x.font=`bold ${size}px Georgia,serif`;x.fillStyle=color;x.textAlign=align;x.textBaseline='middle';x.fillText(s,px,py)};
  const box=(px,py,w,h,r)=>{x.beginPath();x.roundRect(px,py,w,h,r)};
@@ -538,6 +549,7 @@ function paint(t,scale){
  x.fillStyle='#fff0f1';x.fillRect(0,0,W0,H0);
  text(year?String(Y):cur.toLocaleDateString(undefined,{month:'long',year:'numeric'}),W0/2,top0+50,42);
  const px=W0/2;
+ if(data.name){let n=46;do x.font=`bold ${n}px "Snell Roundhand","Savoye LET",cursive`;while(x.measureText(data.name).width>W0-60&&--n>10);x.fillStyle='#4f2a45';x.textAlign='center';x.textBaseline='middle';x.fillText(data.name,px,226)}
  if(face?.complete&&face.naturalWidth){
   x.save();x.beginPath();x.arc(px,105,84,0,7);x.clip();x.drawImage(face,px-84,21,168,168);x.restore();
   x.beginPath();x.arc(px,105,86,0,7);x.lineWidth=8;x.strokeStyle='#fa9bcf';x.stroke();
@@ -892,6 +904,63 @@ index();render();fill();setTimeout(daily,400);
    return`<details data-c="${c}" ${open.includes(c)?'open':''}><summary>${c}: ${n} of ${l.length}<i style="--p:${n/l.length*100}%"></i></summary>${tree(l,l.filter(a=>!l.some(b=>b[0]===a[5][0])))}</details>`;
   }).join('')+`<div class="card ${got[bday[0]]?'done':'next'}"><strong>${bday[0]}</strong> · +${bday[2]}<br>${bday[1]}</div>`;
  };
+ render();
+})();
+(()=>{
+ const node=(tag,html)=>{const n=document.createElement(tag);n.innerHTML=html;return n};
+ // Name: always one line, shrunk to fit.
+ function fit(){const w=$('who');let s=38;w.style.fontSize=s+'px';while(w.scrollWidth>w.clientWidth&&s>8)w.style.fontSize=--s+'px'}
+ const photo=showPhoto;showPhoto=()=>{photo();fit()};addEventListener('resize',fit);
+ // Birthday drop-downs.
+ const pick=(id,label,names)=>{const s=node('select','');s.id=id;s.setAttribute('aria-label',label);s.add(new Option(label,''));names.forEach((n,i)=>s.add(new Option(n,i+1)));$(id).replaceWith(s)};
+ pick('bm','Month',[...Array(12)].map((_,i)=>new Date(2028,i).toLocaleString(undefined,{month:'long'})));
+ pick('bd','Day',[...Array(31)].map((_,i)=>i+1));
+ $('bm').onchange=()=>{const max=new Date(2028,+$('bm').value||1,0).getDate();[...$('bd').options].forEach(o=>o.disabled=+o.value>max);if(+$('bd').value>max)$('bd').value=''};
+ // Full pages opened from the menu.
+ function page(title){
+  const d=node('dialog',`<div class="phead"><h3>${title}</h3><button type="button" aria-label="Close">✕</button></div><div></div>`);d.className='page';
+  d.querySelector('button').onclick=()=>d.close();document.body.append(d);return d;
+ }
+ const graphs=page('Graphs'),facts=page('Your teasing facts');
+ const past=()=>data.entries.filter(e=>e.date<=today());
+ function drawGraphs(){
+  const months=[...Array(12)].map((_,i)=>{const d=date(today());d.setDate(1);d.setMonth(d.getMonth()-11+i);return d}),days=score().days;
+  const chart=(title,color,value)=>{const v=months.map(value),max=Math.max(1,...v.map(Math.abs));
+   return`<h4>${title}</h4><div class="bars">${v.map((n,i)=>`<div><span>${n?Math.round(n).toLocaleString():''}</span><i style="height:${Math.abs(n)/max*90}px;background:${n<0?'#1d5f93':color}"></i><small>${months[i].toLocaleString(undefined,{month:'narrow'})}</small></div>`).join('')}</div>`};
+  const sum=f=>m=>past().filter(e=>e.date.startsWith(iso(m).slice(0,7))).reduce((a,e)=>a+num(f(e)),0);
+  graphs.lastChild.innerHTML='<p class="how">The last 12 months.</p>'+chart('Hours locked','#fa9bcf',sum(hours))+chart('Sissygasms','#b5145f',sum(e=>e.sissygasms))+chart('Ruined','#6d3fc0',sum(e=>e.ruinedSissygasms))+chart('Edged','#a34700',sum(e=>e.edges))+chart('Attempts','#f5c400',sum(e=>e.attempts))+chart('Points from daily logs','#d96aa8',m=>Object.entries(days).filter(([d])=>d.startsWith(iso(m).slice(0,7))).reduce((a,[,p])=>a+p,0));
+ }
+ function list(){
+  const es=past(),rate=num(data.manRate??13),sum=f=>es.reduce((a,e)=>a+num(f(e)),0),man=n=>Math.round(n*rate/30.4);
+  if(!es.length)return['Nothing logged yet, sweetie. Too shy to show us how locked you are?'];
+  const first=es.map(e=>e.date).sort()[0],span=Math.round((date(today())-date(first))/864e5)+1;
+  const last=es.filter(e=>num(e.sissygasms)+num(e.unlockedOrgasms)).map(e=>e.date).sort().pop();
+  const since=last?Math.round((date(today())-date(last))/864e5):span,h=Math.round(sum(hours)),mine=sum(e=>num(e.sissygasms)+num(e.unlockedOrgasms));
+  const out=[
+   `You have spent ${h.toLocaleString()} hours locked up. That is ${(h/24).toFixed(1)} whole days of that poor little thing going nowhere.`,
+   `In ${span} days of logging, the benchmark man came about ${man(span)} times. You managed ${mine}. ${mine<man(span)?'Adorably pathetic.':'Greedy little thing!'}`,
+   last?`It has been ${since} days since your last orgasm. In that time he came about ${man(since)} times, and you just squirmed.`:`No orgasm logged in ${span} days. He has had about ${man(span)}. You have had a cage.`,
+   `${h.toLocaleString()} locked hours is roughly ${Math.round(h/2).toLocaleString()} movies you could have watched instead of thinking about touching.`,
+   `You have edged ${sum(e=>e.edges)} times. All that effort, and what did it get you, princess?`,
+   `${sum(e=>e.attempts)} attempts logged. Trying so hard is very cute.`,
+   `${sum(e=>e.ruinedSissygasms)} ruined. He gets the fireworks; you get the sad little dribble.`,
+  ];
+  return out.filter(t=>!/^(You have edged 0 |0 (attempts|ruined))/.test(t));
+ }
+ function drawFacts(){
+  facts.lastChild.innerHTML=list().map(t=>`<p class="fact">${t}</p>`).join('')+`<label class="check"><input id="factpop" type="checkbox">Pop up a random one when I open the app</label><label>Benchmark man: orgasms per month<input id="manrate" type="number" min="0" max="100"></label><p class="how">The default of 13 is a comparison level, not a true average: one study found 57% of men aged 20–29 reported 13 or more ejaculations a month.</p>`;
+  $('factpop').checked=!!data.factPop;$('manrate').value=data.manRate??13;
+  $('factpop').onchange=()=>{data.factPop=$('factpop').checked;save('Saved.',true)};
+  $('manrate').onchange=()=>{data.manRate=num($('manrate').value);save('Saved.',true);drawFacts()};
+ }
+ const settings=$('settings');
+ for(const [label,d,draw] of [['💗 Teasing facts',facts,drawFacts],['📊 Graphs',graphs,drawGraphs]]){
+  const b=node('button',label);b.type='button';b.onclick=()=>{settings.close();draw();d.showModal();d.scrollTop=0};settings.querySelector('h3').after(b);
+ }
+ if(data.factPop&&!shamed()){
+  data.teased=today();
+  setTimeout(()=>{const l=list();show('Just so you know…',l[Math.floor(Math.random()*l.length)])},700);
+ }
  render();
 })();
 </script>
