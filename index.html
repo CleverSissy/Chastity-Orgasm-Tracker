@@ -168,6 +168,38 @@ button{min-height:44px}
 #msg{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:max-content;max-width:92vw;min-height:0;background:var(--solid);border:1px solid #fa9bcf;border-radius:16px;padding:8px 14px;box-shadow:0 8px 24px var(--shade)}
 #msg:empty{display:none}
 #editor>.row:last-child{position:sticky;bottom:0;margin:0 -14px -14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--solid);z-index:2}
+
+/* Count arrows */
+.count{display:grid;gap:3px;font-size:13px;min-width:0}
+.stepper{display:flex;gap:4px;align-items:center}
+.stepper input{flex:1;width:100%;min-width:0;text-align:center;padding-inline:2px;color:var(--ink);font-size:16px;appearance:textfield;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper button{flex:none;width:44px;height:44px;padding:0;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media(max-width:350px){.counts{grid-template-columns:1fr}}
+
+/* Popup layout */
+#day #editor{gap:14px;padding:18px}
+#dtitle{font-size:19px;line-height:1.25}
+#close{width:36px;height:36px;min-height:36px;flex:none;padding:0;border-radius:50%}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:99px;background:#f4dbe9}
+.seg button{border:0;background:none;box-shadow:none;padding:8px 2px;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;font-weight:700;box-shadow:0 2px 8px rgba(168,23,92,.18)}
+.counts{grid-template-columns:1fr;gap:0;background:#fff;border:1px solid #f4dbe9;border-radius:20px;padding:2px 12px}
+.count{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;font-size:15px;font-weight:600}
+.count+.count{border-top:1px solid #f4dbe9}
+.count>span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:9px}
+.stepper{gap:0;padding:3px;border-radius:99px;background:var(--bg);border:1px solid #f4dbe9}
+.stepper input{flex:none;width:46px;border:0;background:none;box-shadow:none;font-size:19px;font-weight:700;padding:0}
+.stepper button{width:40px;height:40px;min-height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:linear-gradient(145deg,#fff,#ffcae9);box-shadow:0 2px 6px rgba(168,23,92,.2);transition:transform .1s}
+.stepper button:active{transform:scale(.9);background:#fa9bcf}
+.stepper svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#editor>.row:last-child{flex-wrap:nowrap;margin:0 -18px -18px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #f4dbe9}
+#editor>.row:last-child .go{flex:1}
+#del{border:0;background:none;box-shadow:none;color:var(--dim);font-size:14px}
+label[hidden]{display:none}
+#editor>label:has([name=hoursLocked]){display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600}
+#editor [name=hoursLocked]{width:92px;text-align:center}
+.count{padding:6px 0}
 </style>
 </head>
 <body>
@@ -314,7 +346,7 @@ function month(y,m){
   const marks=[['sissygasms','✦','o'],['ruinedSissygasms','RUIN','r'],['attempts','TRY','a'],['edges','EDGE','g']].map(([k,t,c])=>num(e?.[k])?`<b class="${c}">${t}${num(e[k])>1?'×'+num(e[k]):''}</b>`:'').join('');
   b.innerHTML=`<span>${year?'':n}${health(d)?' ✚':''}</span><i>${marks}</i>`;
   b.title=b.ariaLabel=`${d}: ${e?hours(e)+' h locked, '+num(e.sissygasms)+' orgasms':'not logged'}`;
-  b.onclick=()=>{sel=d;cur=date(d);render();fill();$('day').showModal()};
+  b.onclick=()=>{sel=d;cur=date(d);render();fill();syncSeg();$('day').showModal()};
   g.append(b);
  }
  return g;
@@ -541,6 +573,23 @@ $('ask').oncancel=ev=>{ev.preventDefault();answered()};
 $('asknever').onclick=()=>{data.noPhotoReminder=true;answered();remind()};
 $('remindon').onchange=()=>{data.noPhotoReminder=!$('remindon').checked;if(!data.noPhotoReminder)delete data.photoPrompt;save('Reminder setting saved.',true);remind()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();remind()}});
+// Down / up arrows around each daily count.
+for(const name of ['sissygasms','ruinedSissygasms','edges','attempts']){
+ const input=F[name],old=input.parentElement,title=old.firstChild.textContent.trim(),box=document.createElement('div');
+ box.className='count '+old.className;box.innerHTML='<span></span><div class="stepper"></div>';box.firstChild.textContent=title;
+ input.setAttribute('aria-label',title);input.inputMode='numeric';
+ const arrow=(path,change,word)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;b.setAttribute('aria-label',word+' '+title);
+  b.onclick=()=>{input.value=Math.max(0,Math.min(999,num(input.value)+change))};return b};
+ box.lastChild.append(arrow('M6 9l6 6 6-6',-1,'Decrease'),input,arrow('M6 15l6-6 6 6',1,'Increase'));old.replaceWith(box);
+}
+// Three-way switch in place of the chastity drop-down.
+const seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Chastity');
+for(const [value,label] of [['locked_all','All day'],['locked_part','Part day'],['unlocked','Unlocked']]){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.v=value;
+ b.onclick=()=>{F.status.value=value;F.status.onchange();syncSeg()};seg.append(b);
+}
+const syncSeg=()=>{for(const b of seg.children)b.setAttribute('aria-pressed',b.dataset.v===F.status.value)};
+F.status.parentElement.hidden=true;F.status.parentElement.before(seg);
 index();render();fill();remind();
 $('install').hidden=!(isIOS&&!navigator.standalone&&location.protocol==='https:');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
