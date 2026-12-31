@@ -1077,7 +1077,7 @@ const fitsNow=t=>{const h=new Date().getHours();return/^Good morning|^Morning wo
  menu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
  top.append(brand,menu);main.prepend(top);
  const cols=document.querySelector('.cols'),section=cols.querySelector('section'),game_=document.querySelector('.game');
- $('cal').nextElementSibling.after($('quick'));oldRow.remove();
+ $('cal').nextElementSibling.after($('quick'));$('profile').append($('photo'));oldRow.remove();
  top.after(cols);cols.after(game_,$('streaks'),$('goal').closest('label'),$('bar'),$('period'));
  main.append($('install'));
  const plain=game;
