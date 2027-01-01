@@ -295,6 +295,36 @@ label[hidden]{display:none}
 #veil{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:28px;background:rgba(79,42,69,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:veil 6.5s ease both}
 #veil p{margin:0;max-width:420px;text-align:center;font:italic 24px/1.4 Georgia,serif;background:var(--solid);color:var(--ink);border:2px solid #fa9bcf;border-radius:26px;padding:28px 22px;box-shadow:0 20px 60px rgba(250,155,207,.5)}
 @keyframes veil{0%,100%{opacity:0}15%,85%{opacity:1}}
+
+/* New day designs */
+.day.full,.k.full{background:radial-gradient(circle at 30% 25%,#fff 0 5%,transparent 30%),linear-gradient(135deg,#ffd1e8,#ff8cc6 45%,#f7a8ff 75%,#ffc2d9)!important;color:#5a1038!important}
+.day.part{background:linear-gradient(#ff9a8b,#ffc48c) bottom/100% var(--f) no-repeat,radial-gradient(#ffc9b0 20%,transparent 24%) 0 0/10px 10px,#fff6ee!important;color:#5a2408!important}
+.k.part{background:linear-gradient(to top,#ff9a8b 55%,#fff6ee 55%)!important}
+.day.free,.k.free{background:repeating-conic-gradient(#eafffd 0 15deg,#3fe0e0 0 30deg)!important;border:2px solid #00a9b8!important;color:#063f46!important}
+.day.missed,.k.missed{background:radial-gradient(#6b4a66 18%,transparent 22%) 0 0/8px 8px,linear-gradient(145deg,#2a1426,#0d070d)!important;color:#f5e6f2!important;border-color:#fff!important}
+.day.ruin:not(.hit),.k.ruin{background:linear-gradient(150deg,#3b0a6b,#8a1fa8 45%,#e0379a 80%,#ff8a7a)!important;color:#fff!important}
+.day.try:not(.hit),.k.try{background:radial-gradient(#fff 14%,transparent 18%) 0 0/13px 15px,radial-gradient(#ff7ab8 14%,transparent 18%) 6px 7px/17px 13px,linear-gradient(135deg,#fff07a,#ffd11a 60%,#ffb000)!important;color:#4a3300!important}
+.day.edge:not(.hit),.k.edge{background:repeating-linear-gradient(115deg,transparent 0 6px,rgba(255,220,150,.35) 6px 9px),linear-gradient(140deg,#ff7a2f,#d1451b 55%,#8a2412)!important;color:#fff!important}
+.day.ruin.try:not(.hit){background:linear-gradient(135deg,#8a1fa8 50%,#ffd11a 50%)!important}
+.day.ruin.edge:not(.hit){background:linear-gradient(135deg,#8a1fa8 50%,#d1451b 50%)!important}
+.day.try.edge:not(.hit){background:linear-gradient(135deg,#ffd11a 50%,#d1451b 50%)!important}
+.day.ruin.try.edge:not(.hit){background:linear-gradient(135deg,#8a1fa8 33%,#ffd11a 0 66%,#d1451b 0)!important}
+.day.health:not(.hit),.k.health{background:linear-gradient(145deg,#f0fff8,#c5eedd)!important;color:#14503a!important;animation:ripple 1.6s ease-out infinite}
+.day.hit,.year .day.hit,.k.hit{overflow:hidden;background:linear-gradient(120deg,#ff1493,#ff8ac9,#ffe0f1,#ff4fb0,#f78bff,#ffc1dd,#ff1493)!important;background-size:300% 300%!important;color:#5a0a35!important;animation:iris 4s ease-in-out infinite!important}
+.day.hit::before,.day.hit::after{content:none}
+.day s{position:absolute;inset:18%;border:2px solid #fff;border-radius:50%;box-shadow:0 0 7px 2px #ff2f9a,inset 0 0 6px #ff2f9a;opacity:0;animation:ring 2.4s linear infinite;pointer-events:none}
+.day s:nth-of-type(2){animation-delay:-.6s}.day s:nth-of-type(3){animation-delay:-1.2s}.day s:nth-of-type(4){animation-delay:-1.8s}
+.day u{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.65) 48%,transparent 60%);transform:translateX(-100%);animation:glint 3s ease-in-out infinite;pointer-events:none}
+.day.cold,.year .day.cold,.k.cold{overflow:hidden;background:linear-gradient(120deg,#041a4d,#0a3fb0,#16b8d9,#4b2fc4,#062a75,#1d7fe0,#041a4d)!important;background-size:300% 300%!important;animation:iris 5s ease-in-out infinite!important}
+.day.fail,.k.fail{background:repeating-linear-gradient(45deg,#4a0b1c 0 6px,#7a1730 6px 9px,#2a0610 9px 15px)!important}
+.day .big{position:absolute;left:21%;top:24%;width:58%;height:58%;pointer-events:none}
+.plus{animation:beat 1.6s ease-in-out infinite}.flake{animation:spin 8s linear infinite}
+@keyframes ring{0%{transform:scale(.1);opacity:0}20%{opacity:1}100%{transform:scale(2.3);opacity:0}}
+@keyframes glint{60%,100%{transform:translateX(100%)}}
+@keyframes beat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.22)}22%{transform:scale(1)}32%{transform:scale(1.14)}}
+@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(224,16,47,.7)}70%,100%{box-shadow:0 0 0 7px rgba(224,16,47,0)}}
+@media(prefers-reduced-motion:reduce){.day,.day s,.day u,.day .big{animation:none!important}}
+.day.cold,.year .day.cold{color:#fff!important}
 </style>
 </head>
 <body>
@@ -569,7 +599,8 @@ function paint(t,scale){
   }
   for(const h of hits)cell(h.d,h.e,h.day,h.px,h.py,h.w,true);
  });
- function cell(d,e,day,px,py,w,hit){
+ function cell(d,e,day,px,py,w,hit){return tile(x,box,text,t,scale,year,d,e,day,px,py,w)}
+ function oldCell(d,e,day,px,py,w,hit){
   x.save();x.globalAlpha=d>today()?.45:1;box(px,py,w,w,w*.22);
   if(iced(d)&&d<=today()){x.globalAlpha=1;x.shadowColor='#7fd4ff';x.shadowBlur=scale*w*(.15+.1*Math.sin(t*2*Math.PI));x.fillStyle='#0b2a4a';hit=false}
   else if(missed(d))x.fillStyle='#111';
@@ -599,8 +630,7 @@ function paint(t,scale){
   }
   x.restore();
  }
- const keys=[['Locked','#fa9bcf'],['Unlocked','#cdd0f8'],['Sissygasm','#ffd36e'],['Ruined','#6d3fc0'],['Attempt','#f5c400'],['Edged','#a34700'],['Frozen ❄','#0b2a4a']],kw=(W0-40)/keys.length;
- keys.forEach(([label,color],i)=>{const lx=20+i*kw+kw*.12;box(lx,H0-39,18,18,6);x.fillStyle=color;x.fill();text(label,lx+25,H0-30,year?16:15,'#4f2a45','left')});
+ legend(x,box,text,W0,H0,year);
  return c;
 }
 // Minimal animated GIF writer (256-colour palette, LZW, loops forever).
@@ -1168,6 +1198,71 @@ const fitsNow=t=>{const h=new Date().getHours();return/^Good morning|^Morning wo
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data.factPop)setTimeout(tease,500)});
  render();
 })();
+// ---- New calendar day designs (screen decorations and exports) ----
+const FLAKE='<svg class="big flake" viewBox="-12 -12 24 24" fill="none" stroke="#e8f8ff" stroke-width="1.7" stroke-linecap="round">'+[0,60,120].map(a=>`<path d="M0-10V10M-3-8L0-5L3-8M-3 8L0 5L3 8" transform="rotate(${a})"/>`).join('')+'</svg>';
+const PLUS='<svg class="big plus" viewBox="0 0 24 24" fill="#e0102f"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>';
+{const before=month;month=function(y,m){
+ const g=before(y,m);let n=0;
+ for(const b of g.querySelectorAll('.day')){
+  const e=map.get(iso(new Date(y,m,++n))),s=b.querySelector('span');
+  if(e&&hours(e)&&!locked(e))b.classList.add('part');
+  s.querySelector('em')?.remove();s.textContent=s.textContent.replace(' ✚','').trim();
+  if(b.classList.contains('cold'))b.insertAdjacentHTML('beforeend',FLAKE);
+  else if(b.classList.contains('hit'))b.insertAdjacentHTML('beforeend','<s></s><s></s><s></s><s></s><u></u>');
+  else if(b.classList.contains('health'))b.insertAdjacentHTML('beforeend',PLUS);
+ }
+ return g;
+}}
+{const keys=document.querySelector('.keys');keys.insertAdjacentHTML('beforeend','<span><em class="k missed"></em>Missed</span><span><em class="k fail"></em>Failed challenge</span>');keys.querySelector('.k.cold').textContent=''}
+const MIX={ruin:'#8a1fa8',try:'#ffd11a',edge:'#d1451b'};
+function kindOf(d,e){
+ const f=data.ch?.[d.slice(0,7)]?.fail;
+ if(f&&d>=f)return['fail'];if(iced(d)&&d<=today())return['cold'];if(num(e?.sissygasms))return['hit'];if(health(d))return['health'];
+ const mix=[num(e?.ruinedSissygasms)&&'ruin',num(e?.attempts)&&'try',num(e?.edges)&&'edge'].filter(Boolean);
+ if(mix.length)return mix;if(missed(d))return['missed'];if(!e)return['none'];return[locked(e)?'full':hours(e)?'part':'free'];
+}
+// Paints one tile design; t runs 0..1 so every animation loops cleanly in the GIF.
+function skin(x,box,kinds,px,py,w,t,part=.5){
+ const kind=kinds[0],wave=Math.sin(t*2*Math.PI);
+ const grad=(cols,shift=0)=>{const g=x.createLinearGradient(px-w*shift,py-w*shift,px+w*(2-shift)-w,py+w*(2-shift)-w);cols.forEach((c,i)=>g.addColorStop(i/(cols.length-1),c));return g};
+ const fill=(s,X=px,Y=py,W=w,H=w)=>{x.fillStyle=s;x.fillRect(X,Y,W,H)};
+ const dot=(X,Y,r,c)=>{x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=c;x.fill()};
+ const dots=(gap,r,c,off=0)=>{for(let i=off+gap/3;i<w;i+=gap)for(let j=gap/3;j<w;j+=gap)dot(px+i,py+j,r,c)};
+ const stripes=(gap,width,c,angle)=>{x.save();x.translate(px+w/2,py+w/2);x.rotate(angle);x.fillStyle=c;for(let i=-w;i<w;i+=gap)x.fillRect(i,-w,width,w*2);x.restore()};
+ x.save();box(px,py,w,w,w*.22);x.clip();
+ if(kinds.length>1){kinds.forEach((k,i)=>{x.beginPath();x.fillStyle=MIX[k];const a=i*2*w/kinds.length,b=(i+1)*2*w/kinds.length;x.moveTo(px+a,py);x.lineTo(px+b,py);x.lineTo(px+b-w,py+w);x.lineTo(px+a-w,py+w);x.fill()})}
+ else if(kind==='full'){fill(grad(['#ffd1e8','#ff8cc6','#f7a8ff','#ffc2d9']));dot(px+w*.3,py+w*.25,w*.07,'rgba(255,255,255,.8)')}
+ else if(kind==='part'){fill('#fff6ee');dots(w*.15,w*.022,'#ffc9b0');fill(grad(['#ffc48c','#ff9a8b']),px,py+w*(1-part),w,w*part)}
+ else if(kind==='free'){for(let i=0;i<24;i++){x.beginPath();x.moveTo(px+w/2,py+w/2);x.arc(px+w/2,py+w/2,w,i*Math.PI/12,(i+1)*Math.PI/12);x.fillStyle=i%2?'#3fe0e0':'#eafffd';x.fill()}}
+ else if(kind==='ruin')fill(grad(['#3b0a6b','#8a1fa8','#e0379a','#ff8a7a']));
+ else if(kind==='try'){fill(grad(['#fff07a','#ffd11a','#ffb000']));dots(w*.22,w*.027,'#fff');dots(w*.29,w*.027,'#ff7ab8',w*.1)}
+ else if(kind==='edge'){fill(grad(['#ff7a2f','#d1451b','#8a2412']));stripes(w*.16,w*.045,'rgba(255,220,150,.35)',.45)}
+ else if(kind==='missed'){fill(grad(['#2a1426','#0d070d']));dots(w*.11,w*.016,'#6b4a66')}
+ else if(kind==='fail'){fill('#4a0b1c');stripes(w*.21,w*.04,'#7a1730',.8);stripes(w*.21,w*.07,'#2a0610',-.8)}
+ else if(kind==='health')fill(grad(['#f0fff8','#c5eedd']));
+ else if(kind==='hit'){fill(grad(['#ff1493','#ff8ac9','#ffe0f1','#ff4fb0','#f78bff','#ffc1dd','#ff1493'],.5+.4*wave))}
+ else if(kind==='cold'){fill(grad(['#041a4d','#0a3fb0','#16b8d9','#4b2fc4','#062a75','#1d7fe0','#041a4d'],.5+.4*wave))}
+ else fill('#fff');
+ if(kind==='hit'){for(let i=0;i<4;i++){const p=(t+i/4)%1;x.globalAlpha=Math.min(1,p*5)*(1-p);x.beginPath();x.arc(px+w/2,py+w/2,w*.75*p,0,7);x.strokeStyle='#ff2f9a';x.lineWidth=w*.08;x.stroke();x.strokeStyle='#fff';x.lineWidth=w*.035;x.stroke()}x.globalAlpha=1}
+ if(kind==='cold'){x.translate(px+w/2,py+w/2);x.rotate(t*Math.PI/3);x.strokeStyle='#e8f8ff';x.lineWidth=w*.04;x.lineCap='round';x.scale(w*.028,w*.028);x.lineWidth=1.7;for(let i=0;i<3;i++){x.stroke(new Path2D('M0-10V10M-3-8L0-5L3-8M-3 8L0 5L3 8'));x.rotate(Math.PI/3)}}
+ if(kind==='health'){const beat=t<.12?1+t*1.8:t<.24?1.22-(t-.12)*1.8:t<.36?1+(t-.24):t<.48?1.12-(t-.36):1,s=w*.025*beat;x.translate(px+w/2,py+w/2);x.scale(s,s);x.translate(-12,-12);x.fillStyle='#e0102f';x.fill(new Path2D('M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'))}
+ x.restore();
+}
+function tile(x,box,text,t,scale,year,d,e,day,px,py,w){
+ const kinds=kindOf(d,e);
+ x.save();x.globalAlpha=d>today()?.45:1;skin(x,box,kinds,px,py,w,t,Math.min(1,hours(e)/24));
+ box(px,py,w,w,w*.22);x.strokeStyle=kinds[0]==='free'?'#00a9b8':'#fff';x.lineWidth=w*.035;x.stroke();
+ const light=kinds.length===1&&['ruin','edge','missed','fail','cold'].includes(kinds[0])||kinds.length>1;
+ text(day,px+w*.24,py+w*.2,w*.22,light?'#fff':'#4f2a45');
+ if(!year)[['sissygasms','✦','#b5145f'],['ruinedSissygasms','RUIN','#6d3fc0'],['attempts','TRY','#6b5200'],['edges','EDGE','#a34700']].filter(a=>num(e?.[a[0]])).forEach(([k,label,color],i)=>{
+  const ty=py+w*(.84-.175*i);box(px+w*.4,ty-w*.078,w*.55,w*.156,w);x.fillStyle='#fff';x.fill();text(`${label} ${num(e[k])}`,px+w*.675,ty+1,w*.115,color)});
+ x.restore();
+}
+function legend(x,box,text,W,H,year){
+ const list=[['full','Locked'],['part','Part day'],['free','Unlocked'],['hit','Sissygasm'],['ruin','Ruined'],['try','Attempt'],['edge','Edged'],['health','Health'],['cold','Frozen'],['missed','Missed'],['fail','Failed']],kw=(W-30)/6;
+ list.forEach(([k,label],i)=>{const lx=18+(i%6)*kw,ly=H-52+Math.floor(i/6)*25;skin(x,box,[k],lx,ly,20,.3);text(label,lx+25,ly+10,year?15:14,'#4f2a45','left')});
+}
+render();
 </script>
 </body>
 </html>
